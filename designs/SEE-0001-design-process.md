@@ -317,7 +317,51 @@ Each signal is written so a script can check it. The Phase 2 Renew design define
 
 ## As-built
 
-*Maintained by Renew after acceptance.* Not yet accepted.
+*Maintained by Renew after acceptance.* Until Phase 2 automates Renew, a person updates this section in a `Renews:` PR: they run the crawler, check each Verification signal, and record the result.
+
+Last checked 2026-12-05, at the head of the stack that bootstraps this design ([#2], [#3], [#4]), before it merged.
+
+**Result: drifted.** One signal fails: *Process is used*. The failure is in this design, not in what was built. See [Findings](#findings).
+
+| Signal | Result | Evidence |
+|---|---|---|
+| Search entry point | Pass | `.github/ISSUE_TEMPLATE/design-request.yml` exists |
+| Template | Pass | `designs/TEMPLATE.md` has all four headings |
+| Decision authority | Pass | `.github/CODEOWNERS` assigns `*` to @masters3d |
+| Reference lines | Pass | `.github/pull_request_template.md` names all three lines |
+| Traceability in use | Not due until Phase 1 ends | No testbed repository has merged a PR with a reference line. SoftwareEE's first are [#2], [#3], and [#4]. |
+| Loop is visible | Pass, before it's due | [`library/loop.md`](../library/loop.md) has a section for each of the 4 registry entries, and every row shows its evidence |
+| Library is current | Not due until Phase 2 ends | |
+| Signal over volume | Not due until Phase 2 ends | |
+| Process is used | Fail | SEE-0001 is the only design |
+
+### Built
+
+| Phase | Deliverable | State |
+|---|---|---|
+| 0. Bootstrap | Everything listed in the Drive plan | Built in [#2] |
+| 1. Expose the loop | Testbed added to the registry | Built in [#3] |
+| 1. Expose the loop | The hand-run crawler, [`tools/crawl.py`](../tools/crawl.py), writes the loop view | Built in [#3] |
+| 1. Expose the loop | First cards, written by hand | Not started |
+| 1. Expose the loop | PR reference lines adopted in the testbed | Not started |
+
+The crawler differs from the proposal in three ways:
+
+- It reports each repository's crawlability level in the loop view, because there are no cards yet.
+- It counts a repository as L1 when a README and an `AGENTS.md` exist at its root. It doesn't read either file.
+- It doesn't skip repositories whose HEAD hasn't moved. Each run reads every repository and rewrites `loop.md`.
+
+### Findings
+
+For the owner to resolve, here or in the Phase 2 Renew design:
+
+1. *Process is used* can't pass on the day this design is accepted, so SEE-0001 reads as drifted from the start. Give the signal a deadline, such as 90 days after acceptance. Also define how a signal that isn't due yet counts toward the result.
+2. `loop.md` changes on every run, because it states the run date and its 365-day window moves. To meet *Signal over volume*, the scheduled crawler must commit only when rows change.
+3. The blog keeps its agent instructions in `plans/agents.md`, not a root `AGENTS.md`, so it reads as L0. Decide whether L1 also accepts other instruction files, such as `.github/copilot-instructions.md`.
+
+[#2]: https://github.com/masters3d/SoftwareEE/pull/2
+[#3]: https://github.com/masters3d/SoftwareEE/pull/3
+[#4]: https://github.com/masters3d/SoftwareEE/pull/4
 
 [form]: https://github.com/masters3d/SoftwareEE/issues/new?template=design-request.yml
 [swift]: https://github.com/apple/swift-evolution/blob/main/process.md
