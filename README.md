@@ -13,7 +13,7 @@ Start with [the state of the world](library/state.md). [The loop](library/loop.m
 | Changes when | Reality changes | Someone has an idea |
 | Lives in | [library/](library/) | Each project's own repository, and [async-design-forum](https://github.com/masters3d/async-design-forum) for designs that span projects |
 
-A design is a snapshot of what someone wanted at one moment. It helps while the work is in flight and goes stale once the work ships, so designs stay in the workshop, dated. The gallery holds only what the crawler can check.
+A design is a snapshot of what someone wanted at one moment. It helps while the work is in flight and goes stale once the work ships, so designs stay in the workshop, dated. The gallery holds only what the crawler can check. Even the design process behind this gallery, [SEE-0001](https://github.com/masters3d/async-design-forum/issues/7), lives in the workshop.
 
 The two meet through links. The state of the world lists the open pull requests that will change it next. A proposal in the workshop starts from what an exhibit shows. When the crawl finds drift, such as a change that was never released, the fix starts in the workshop, and the next crawl shows whether it landed.
 
