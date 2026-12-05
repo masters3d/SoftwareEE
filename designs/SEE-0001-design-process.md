@@ -4,7 +4,7 @@ title: "Design process: Search, Drive, Renew"
 status: proposed
 owners: ["@masters3d"]
 authors: ["@masters3d", "Copilot"]
-repos: ["masters3d/SoftwareEE"]
+repos: ["masters3d/SoftwareEE", "masters3d/masters3d.github.io", "masters3d/ingenio", "masters3d/dactyl-cc"]
 created: 2026-12-05
 decided:
 supersedes:
@@ -30,6 +30,7 @@ The Library is how context is shared. It is one place that describes every parti
 1. **Designs have no common shape or home.** Ideas live in notes, issues, or one repository's docs. There is no consistent template, decider, or status.
 2. **Context is rediscovered, not shared.** Every new design, and every agent session, re-reads code across repositories to learn what exists. Nothing durable holds that knowledge.
 3. **Designs rot after merge.** The implementation moves on and the document doesn't. The [Rust RFC process][rust] says it plainly: "we cannot expect every merged RFC to actually reflect what the end result will be". A stale design misleads more than a missing one.
+4. **The loop is invisible.** Nothing shows whether a repository's recent work was exploring, building, or maintaining, or how much of it agents did. So nobody can see where Search was skipped or where Renew is missing.
 
 An earlier attempt to automate design generation, ingenio's INGENIO-1 cognitive CI (see [Context](#context)), showed that producing documents is easy and producing signal is not.
 
@@ -40,6 +41,7 @@ Goals:
 - A problem becomes a reviewable design from one issue form, drafted by a person or an agent.
 - Every design has one hub, its issue. The hub shows the discussion, the design PR, implementation work in any repository, and any drift.
 - Every participating repository has a current Library card. The card says what the repository is, how to work in it, and which designs it implements, and is stamped with the commit it was read from.
+- The loop is visible. Anyone can see how each participating repository's recent changes split across Search, Drive, and Renew, who made them (a person, an agent, or both), and which ones trace to a design.
 - When design and implementation disagree, exactly one issue says so, and a person resolves it.
 - Agents take on more of each mode over time through explicit grants written into this design.
 
@@ -155,7 +157,7 @@ flowchart LR
 
 *Are we still building what we intended?*
 
-Renew is a crawler plus a comparator. From Phase 2 it runs as a GitHub Actions workflow, on a schedule and on demand, and later on events in participating repositories. Until then, people do the same steps by hand.
+Renew is a crawler plus a comparator. From Phase 2 it runs as a GitHub Actions workflow, on a schedule and on demand, and later on events in participating repositories. Until then, a person runs the same steps by hand. In Phase 1 that means running the crawler, `tools/crawl.py`, and reviewing its output in a PR.
 
 1. **Crawl.** For each repository in [`library/registry.yml`](../library/registry.yml), read facts deterministically from the default branch:
    - purpose, from the README
@@ -163,6 +165,7 @@ Renew is a crawler plus a comparator. From Phase 2 it runs as a GitHub Actions w
    - languages, layout, workflows, and releases
    - designs referenced by merged PRs
    - repository-local designs
+   - recent changes on the default branch, and open PRs, each sorted into a mode (the loop view)
 
    Skip repositories whose HEAD has not moved.
 2. **Record.** Write `library/repos/<owner>/<repo>.md` only when its facts changed. Each fact links to the file and commit it came from. In v1, all Renew writes go through one rolling PR (`renew/library`) that a person merges.
@@ -220,8 +223,9 @@ The Library is a Library of Alexandria for participating repositories. It holds 
 - `library/repos/<owner>/<repo>.md` holds one card per repository.
   - The body covers purpose, how to build and test, layout, the designs it implements (with their PRs), open drift, and crawlability level.
   - The front matter records `repo`, `sha`, and `crawled`.
+- `library/loop.md` is the loop view. It sorts each repository's recent changes into Search, Drive, and Renew, and shows the evidence for each one. A change with a [reference line](#pr-reference-lines) is sorted exactly and counts as traced. Any other change is sorted by its labels, files, commit type, or title, so its mode is a best guess with its evidence shown.
 - Cards hold facts with provenance. Opinions and plans belong in designs. Agent-written summaries come later, clearly marked and reviewed.
-- Phase 1 cards are written by hand. The Phase 2 Renew design specifies the card format and the crawler.
+- Phase 1 cards are written by hand. The Phase 2 Renew design specifies the card format and how the crawler runs on its own.
 
 ### Crawlability levels
 
@@ -279,12 +283,12 @@ Copilot Automations are scoped to one repository, so they can't crawl across rep
 | Phase | Deliverable | Where | Agent may |
 |---|---|---|---|
 | 0. Bootstrap | This design, the template, issue form, PR template, CODEOWNERS, AGENTS.md, and registry | SoftwareEE (this PR) | Draft; a person merges |
-| 1. Manual Library | Testbed repositories added to the registry; first cards written by hand; PR reference lines adopted in the testbed | SoftwareEE and testbed | Draft cards; a person merges |
+| 1. Expose the loop | Testbed repositories added to the registry; the hand-run crawler `tools/crawl.py` writes the loop view; first cards written by hand; PR reference lines adopted in the testbed | SoftwareEE and testbed | Run the crawler and draft cards; a person merges |
 | 2. Automated Renew | New design *Library crawler and Renew*: crawler and comparator workflow, card format, verification signal format, drift issues | SoftwareEE | Open the rolling `renew/library` PR; never merge |
 | 3. Agent-assisted Search | Copilot drafts designs from requests; agent-written card summaries behind review | SoftwareEE | Draft designs and summaries |
 | 4. Propagate | Event-driven Renew, default PR template in `masters3d/.github`, `SEE-` autolinks, optional Project board and Pages | All participating repositories | Decided by amendment |
 
-Phase 0 ships with this proposal, because the process needs its own templates before it can review itself. Phase 1 stays manual on purpose: writing the first cards by hand shows which facts matter before extraction is automated (principle 6).
+Phase 0 ships with this proposal, because the process needs its own templates before it can review itself. Phase 1 makes the loop visible before anything runs on its own. A person runs the crawler and reviews its output in a PR. The output lists the sorting rules and shows the evidence for every row, so wrong sorting is easy to spot and fix before Phase 2 schedules the crawler (principle 6). Cards stay hand-written in Phase 1, which shows which facts matter before extraction is automated.
 
 ## Verification
 
@@ -297,13 +301,14 @@ Each signal is written so a script can check it. The Phase 2 Renew design define
 | Decision authority | `.github/CODEOWNERS` assigns an owner to `*` or `designs/` |
 | Reference lines | `.github/pull_request_template.md` contains `Proposes:`, `Implements:`, and `Renews:` |
 | Traceability in use | After Phase 1, each testbed repository has at least one merged PR with a reference line |
+| Loop is visible | After Phase 1, `library/loop.md` has a section for every repository in `registry.yml`, and every row shows its evidence |
 | Library is current | After Phase 2, every registry entry has a card, and the Renew workflow has succeeded within the last 7 days |
 | Signal over volume | After Phase 2, at most one open `drift` issue per design, and no Renew commit when no repository changed |
 | Process is used | At least one design other than SEE-0001 is accepted through the Design request form |
 
 ## Open questions
 
-1. **Testbed.** Which repositories join in Phase 1?
+1. **Testbed.** Resolved: a few repositories that together show the whole loop. They are masters3d.github.io (the blog), ingenio (where the vocabulary started), dactyl-cc (a recent rewrite), and SoftwareEE itself. Other repositories, such as the ZMK keyboard configs, join through a registry PR when they're active.
 2. **Repository-local designs.** Should target repositories keep their own `designs/` for the crawler to index? If so, how are those designs identified?
 3. **Private repositories.** Should they be excluded, listed as metadata only, or kept in a private Library in a separate private repository?
 4. **Cross-repository identity.** Reading public repositories needs only `GITHUB_TOKEN`. Creating sub-issues or dispatching workflows in other repositories needs a GitHub App or a fine-grained token. Which should it be?
