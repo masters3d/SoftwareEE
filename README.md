@@ -18,6 +18,7 @@ The **Library** is a Library of Alexandria for participating repositories. It re
 - [Request a design](https://github.com/masters3d/SoftwareEE/issues/new?template=design-request.yml)
 - [Designs](designs/) and the [template](designs/TEMPLATE.md)
 - [Library](library/) and its [registry](library/registry.yml)
+- [The loop](library/loop.md): how each testbed repository's recent changes split across Search, Drive, and Renew
 - [AGENTS.md](AGENTS.md), for coding agents
 
 ## Lineage
