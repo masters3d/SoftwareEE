@@ -15,7 +15,7 @@ pie showData
 
 | Repository | Level | Search | Drive | Renew | Unsorted | Traced | Owner · paired · agent | Loop, oldest to newest | Open PRs |
 |---|---|--:|--:|--:|--:|--:|---|---|---|
-| [masters3d/SoftwareEE](#masters3dsoftwareee) | L0 | 0 | 1 | 0 | 0 | 0 | 1 · 0 · 0 | `D` | `SD` |
+| [masters3d/SoftwareEE](#masters3dsoftwareee) | L0 | 0 | 1 | 0 | 0 | 0 | 1 · 0 · 0 | `D` | `SDR` |
 | [masters3d/masters3d.github.io](#masters3dmasters3dgithubio) | L0 | 2 | 90 | 23 | 2 | 0 | 2 · 9 · 106 | `…DRDDDDDDDDRRRSDDDDDDDDDRDDDDDDDDDDDDDDDD` |  |
 | [masters3d/ingenio](#masters3dingenio) | L1 | 2 | 2 | 5 | 0 | 0 | 0 · 0 · 9 | `RDSRRSRRD` | `R` |
 | [masters3d/dactyl-cc](#masters3ddactyl-cc) | L0 | 0 | 0 | 1 | 0 | 0 | 0 · 1 · 0 | `R` |  |
@@ -33,6 +33,7 @@ Open pull requests:
 |---|---|---|---|
 | [#2](https://github.com/masters3d/SoftwareEE/pull/2) SEE-0001: Design process (Search, Drive, Renew) | Search | paired | `Proposes: SEE-0001` |
 | [#3](https://github.com/masters3d/SoftwareEE/pull/3) SEE-0001: Expose the loop (crawler and loop view) | Drive | paired | `Implements: SEE-0001` |
+| [#4](https://github.com/masters3d/SoftwareEE/pull/4) SEE-0001: Record what was built (As-built) | Renew | paired | `Renews: SEE-0001` |
 
 <details>
 <summary>Landed changes (1)</summary>
