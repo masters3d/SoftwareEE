@@ -1,0 +1,46 @@
+name: Design request
+description: Start a design (Search). This issue's number becomes the design ID.
+title: "Design: "
+labels: ["design", "mode:search"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is the hub for the design: discussion, the design PR, implementation sub-issues, and drift reports.
+        Its number is the design ID, so issue #12 is `SEE-0012`. Process: [SEE-0001](https://github.com/masters3d/SoftwareEE/blob/main/designs/SEE-0001-design-process.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is wrong or missing today? Link evidence such as issues, incidents, or Library cards.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What does better look like?
+      description: Observable outcomes. What would be true if this were solved?
+    validations:
+      required: true
+  - type: input
+    id: repos
+    attributes:
+      label: Affected repositories
+      description: owner/repo, separated by commas.
+      placeholder: masters3d/SoftwareEE
+  - type: textarea
+    id: context
+    attributes:
+      label: Known context
+      description: Related designs, Library cards, prior art, constraints.
+  - type: dropdown
+    id: drafter
+    attributes:
+      label: Who drafts the design?
+      description: To have an agent draft it, assign this issue to Copilot.
+      options:
+        - I will
+        - Copilot coding agent
+        - Anyone
+    validations:
+      required: true

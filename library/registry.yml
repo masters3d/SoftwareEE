@@ -1,0 +1,6 @@
+# Repositories that Renew crawls into the Library (designs/SEE-0001-design-process.md).
+# To opt a repository in, add an entry through a PR. Public repositories only.
+# Testbed repositories are added in Phase 1.
+version: 1
+repos:
+  - repo: masters3d/SoftwareEE
