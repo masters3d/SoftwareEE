@@ -1,0 +1,10 @@
+# The repositories this gallery reflects. tools/crawl.py reads them; nothing else does.
+# To add one, open a pull request that adds an entry. Public repositories only:
+# the exhibits are public.
+version: 1
+repos:
+  - repo: masters3d/SoftwareEE
+  - repo: masters3d/masters3d.github.io
+  - repo: masters3d/ingenio
+  - repo: masters3d/dactyl-cc
+  - repo: masters3d/async-design-forum  # The workshop for designs that span projects.
