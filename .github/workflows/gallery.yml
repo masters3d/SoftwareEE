@@ -1,0 +1,70 @@
+name: Gallery
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 7 * * 1"
+  workflow_dispatch:
+
+permissions:
+  checks: read
+  contents: read
+  deployments: read
+  pull-requests: read
+  statuses: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the crawler
+        run: python3 -m unittest discover -s tools
+      - name: Check the gallery rules
+        run: python3 tools/check.py
+      - name: Crawl without committing
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/crawl.py
+          python3 tools/check.py
+          git --no-pager diff -- library
+
+  crawl:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      checks: read
+      contents: write
+      deployments: read
+      pull-requests: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Crawl the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/crawl.py
+          python3 tools/check.py
+      - name: Commit the exhibits if reality changed
+        run: |
+          git add library
+          if git diff --cached --quiet; then
+            echo "Reality didn't change."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit --quiet -m 'Crawl the state of the world'
+          git pull --rebase --quiet
+          git push
